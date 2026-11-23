@@ -44,15 +44,24 @@ RUN apt-get update \
         libwebpmux3 \
         libxml2 \
         libxslt1.1 \
+        gosu \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 COPY --from=build /usr/local /usr/local
 COPY --from=build /app /app
+COPY docker/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
+RUN groupadd --system django \
+    && useradd --system --gid django --home-dir /app --shell /usr/sbin/nologin django \
+    && mkdir -p /app/media /app/mediafiles /run/gunicorn \
+    && chown -R django:django /app/media /app/mediafiles /run/gunicorn \
+    && chmod 755 /usr/local/bin/docker-entrypoint.sh
 
 ENV DJANGO_SETTINGS_MODULE=contentrepo.settings.production
 
 EXPOSE 8000
 
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["gunicorn", "--bind=0.0.0.0:8000", "contentrepo.wsgi:application", "--timeout=120", "--workers=1", "--threads=4", "--worker-class=gthread", "--worker-tmp-dir=/dev/shm"]
