@@ -574,7 +574,9 @@ class TestEditPageView:
         assert whatsapp_title.get("value") == "Default title"
         whatsapp_body = section.find("div", id="whatsapp_body")
 
-        whatsapp_block = json.loads(whatsapp_body.get("data-value"))
+        whatsapp_block = json.loads(whatsapp_body.get("data-w-block-arguments-value"))[
+            0
+        ]
         variations = whatsapp_block[0]["value"]["variation_messages"][0]["value"]
 
         assert len(whatsapp_block) == 1
@@ -600,7 +602,9 @@ class TestEditPageView:
 
         platform_body = section.find("div", id=f"{platform.lower()}_body")
 
-        platform_block = json.loads(platform_body.get("data-value"))
+        platform_block = json.loads(platform_body.get("data-w-block-arguments-value"))[
+            0
+        ]
         assert len(platform_block) == 1
         assert platform_block[0]["value"]["message"] == "Default body"
 
