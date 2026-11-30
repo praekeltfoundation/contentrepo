@@ -29,7 +29,6 @@ from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.ui.tables import Column
 from wagtail.admin.views.reports import PageReportView, ReportView
 from wagtail.admin.widgets import AdminDateInput
-from wagtail.contrib.modeladmin.views import IndexView
 from wagtail.snippets.models import get_snippet_models
 from wagtail.snippets.views.chooser import (
     ChooseResultsView,
@@ -39,6 +38,7 @@ from wagtail.snippets.views.chooser import (
 from wagtail.snippets.views.snippets import IndexView as IndexViewAssessment
 from wagtail.snippets.views.snippets import IndexView as IndexViewOrdered
 from wagtail.snippets.views.snippets import IndexView as IndexViewWhatsAppTemplate
+from wagtail_modeladmin.views import IndexView
 
 from home.whatsapp import submit_to_meta_action
 
@@ -222,7 +222,7 @@ class PageViewReportView(ReportView):
 
     def get_views_data(self):
         view_per_month = list(
-            self.get_filtered_queryset()[1]
+            self.get_filtered_queryset()
             .annotate(month=TruncMonth("timestamp"))
             .values("month")
             .annotate(x=F("month"), y=Count("page_id"))
@@ -247,6 +247,17 @@ class UploadThread(threading.Thread):
         self.result_queue = queue.Queue()
         self.progress_queue = queue.Queue()
         super().__init__(**kwargs)
+
+
+def find_upload_thread(name: str) -> UploadThread | None:
+    return next(
+        (
+            thread
+            for thread in threading.enumerate()
+            if isinstance(thread, UploadThread) and thread.name == name
+        ),
+        None,
+    )
 
 
 class ContentUploadThread(UploadThread):
@@ -369,14 +380,7 @@ class OrderedContentSetUploadView(View):
     template_name = "orderedcontentset_upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (
-                t
-                for t in threading.enumerate()
-                if t.name == "OrderedContentSetUploadThread"
-            ),
-            None,
-        )
+        thread = find_upload_thread("OrderedContentSetUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})
@@ -427,9 +431,7 @@ class ContentUploadView(View):
     template_name = "upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (t for t in threading.enumerate() if t.name == "ContentUploadThread"), None
-        )
+        thread = find_upload_thread("ContentUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})
@@ -481,10 +483,7 @@ class AssessmentUploadView(View):
     template_name = "assessment_upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (t for t in threading.enumerate() if t.name == "AssessmentUploadThread"),
-            None,
-        )
+        thread = find_upload_thread("AssessmentUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})
@@ -564,14 +563,7 @@ class WhatsAppTemplateUploadView(View):
     template_name = "whatsapptemplate_upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (
-                t
-                for t in threading.enumerate()
-                if t.name == "WhatsAppTemplateUploadThread"
-            ),
-            None,
-        )
+        thread = find_upload_thread("WhatsAppTemplateUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})

@@ -13,7 +13,7 @@ exclude-newer-span = "P7D"
 
 [manifest]
 constraints = [
-    { name = "wagtail", specifier = "==5.2.6" },
+    { name = "wagtail", specifier = "==6.0.6" },
     { name = "wagtail-modeladmin", specifier = "==2.0.0" },
     { name = "wagtailmedia", specifier = "==0.15.1" },
 ]
@@ -276,7 +276,7 @@ requires-dist = [
     { name = "psycopg2-binary", specifier = ">=2.9.9,<3.0.0" },
     { name = "pyparsing", specifier = ">=3.2.3,<4.0.0" },
     { name = "sentry-sdk", specifier = ">=2.8.0,<3.0.0" },
-    { name = "wagtail", specifier = ">=5.2.6,<5.3.0" },
+    { name = "wagtail", specifier = ">=6.0.6,<6.1.0" },
     { name = "wagtail-content-import", specifier = ">=0.11.0,<0.12.0" },
     { name = "wagtail-modeladmin", specifier = ">=2.0.0,<3.0.0" },
     { name = "wagtailmedia", specifier = ">=0.15.1,<0.16.0" },
@@ -751,6 +751,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/9c/13d732e16e8fbdef7e68f4f339f3b86618430d4003c7ffe82e15bf925d7c/l18n-2021.3.tar.gz", hash = "sha256:1956e890d673d17135cc20913253c154f6bc1c00266c22b7d503cc1a5a42d848", size = 50712, upload-time = "2021-11-12T09:32:36.255Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/6c/e7/dfa82d0bb2b314950e457a755463b429090127ffc0ab9d8d14ef4563ad44/l18n-2021.3-py3-none-any.whl", hash = "sha256:78495d1df95b6f7dcc694d1ba8994df709c463a1cbac1bf016e1b9a5ce7280b9", size = 51534, upload-time = "2021-11-12T09:32:34.296Z" },
+]
+
+[[package]]
+name = "laces"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/74/9a/9192d6a74e2c6db4f705dd98f56be488e47373172c13f4916aeabc4d68b8/laces-0.1.2.tar.gz", hash = "sha256:3218e09c1889ae5cf3fc7a82f5bb63ec0c7879889b6a9760bfc42323c694b84d", size = 29264, upload-time = "2025-01-14T04:37:34.805Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/fe/31f76f5cb2579bdda208aa257ce5482653f22ab1bad3e128fe2f803fa2f1/laces-0.1.2-py3-none-any.whl", hash = "sha256:980cdaf9a31e883a2b8198132e2388931a4eb8814f5bfa5d8bba13ff9f657b7c", size = 22462, upload-time = "2025-01-14T04:37:30.636Z" },
 ]
 
 [[package]]
@@ -1803,7 +1815,7 @@ wheels = [
 
 [[package]]
 name = "wagtail"
-version = "5.2.6"
+version = "6.0.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyascii" },
@@ -1818,15 +1830,16 @@ dependencies = [
     { name = "draftjs-exporter" },
     { name = "html5lib" },
     { name = "l18n" },
+    { name = "laces" },
     { name = "openpyxl" },
     { name = "pillow" },
     { name = "requests" },
     { name = "telepath" },
     { name = "willow", extra = ["heif"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fb/5e/2455bcfee1c54235d1e78de015b850619a36b87e177b40d9b9b364e11b0d/wagtail-5.2.6.tar.gz", hash = "sha256:133ec00787d83ab7fa06255641aa855e7fd75f07d04af473bd98fe782c736595", size = 6385635, upload-time = "2024-07-11T10:47:21.377Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/cf/d97ca7e7bf82e1dede67229d5173bc50969800ab21c2ce2aad44e4a84753/wagtail-6.0.6.tar.gz", hash = "sha256:c00a05eb4cee1e4bbfe7550e30ec121ecdb5143e328d75aaa586b93dff5d1b95", size = 6269592, upload-time = "2024-07-11T10:48:15.825Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/69/70/73702f1ede2c891d779e3a5fe6edef51f07518a87de739b217233f1e663a/wagtail-5.2.6-py3-none-any.whl", hash = "sha256:5497eecf8ffef7996e2ac348e90444deac71e54d3334eca27683c29da8754550", size = 9007469, upload-time = "2024-07-11T10:47:14.532Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/6d/ab208f775de97a926fd0bb2ce332c27e54799cb137404e495fc563c360c3/wagtail-6.0.6-py3-none-any.whl", hash = "sha256:9765fd986b39985cfc8227d0973ada6574c78341d52883b096ee2d89662fad36", size = 8720449, upload-time = "2024-07-11T10:48:11.006Z" },
 ]
 
 [[package]]

@@ -10,12 +10,12 @@ from wagtail.admin import widgets as wagtailadmin_widgets
 from wagtail.admin.menu import AdminOnlyMenuItem
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel, TitleFieldPanel
 from wagtail.admin.widgets.slug import SlugInput
-from wagtail.contrib.modeladmin.options import ModelAdmin, modeladmin_register
 from wagtail.models import Page
 from wagtail.snippets.action_menu import ActionMenuItem
 from wagtail.snippets.bulk_actions.snippet_bulk_action import SnippetBulkAction
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
+from wagtail_modeladmin.options import ModelAdmin, modeladmin_register
 
 from .models import Assessment, ContentPage, OrderedContentSet, WhatsAppTemplate
 
@@ -92,7 +92,7 @@ def get_import_urls() -> list[Any]:
 
 @hooks.register("register_page_listing_buttons")
 def get_import_content_button(
-    page: Page, page_perms: Any, is_parent: bool = False, next_url: str | None = None
+    page: Page, user: Any, is_parent: bool = False, next_url: str | None = None
 ) -> Any:
     """
     Generate buttons to add to action list for importing content.
