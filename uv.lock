@@ -13,7 +13,7 @@ exclude-newer-span = "P7D"
 
 [manifest]
 constraints = [
-    { name = "wagtail", specifier = "==6.1.3" },
+    { name = "wagtail", specifier = "==6.2.4" },
     { name = "wagtail-modeladmin", specifier = "==2.0.0" },
     { name = "wagtailmedia", specifier = "==0.15.1" },
 ]
@@ -276,7 +276,7 @@ requires-dist = [
     { name = "psycopg2-binary", specifier = ">=2.9.9,<3.0.0" },
     { name = "pyparsing", specifier = ">=3.2.3,<4.0.0" },
     { name = "sentry-sdk", specifier = ">=2.8.0,<3.0.0" },
-    { name = "wagtail", specifier = ">=6.1.3,<6.2.0" },
+    { name = "wagtail", specifier = ">=6.2.4,<6.3.0" },
     { name = "wagtail-content-import", specifier = ">=0.11.0,<0.12.0" },
     { name = "wagtail-modeladmin", specifier = ">=2.0.0,<3.0.0" },
     { name = "wagtailmedia", specifier = ">=0.15.1,<0.16.0" },
@@ -552,14 +552,14 @@ wheels = [
 
 [[package]]
 name = "django-taggit"
-version = "4.0.0"
+version = "5.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/83/54/241541a011c1e146c2708f0cf148f9255b7c04abecdf28e0f589d54c1851/django-taggit-4.0.0.tar.gz", hash = "sha256:4d52de9d37245a9b9f98c0ec71fdccf1d2283e38e8866d40a7ae6a3b6787a161", size = 58638, upload-time = "2023-05-04T02:15:57.57Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/eb/269501702e231b552f68d813d0a07ac1ea81fd25a3c92fb0f249818f0f39/django-taggit-5.0.1.tar.gz", hash = "sha256:edcd7db1e0f35c304e082a2f631ddac2e16ef5296029524eb792af7430cab4cc", size = 60372, upload-time = "2023-10-29T11:57:20.124Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/94/64/bb3432a4c177e16b236f0a211a984f51f44a287bac6a194762f1731a8994/django_taggit-4.0.0-py3-none-any.whl", hash = "sha256:eb800dabef5f0a4e047ab0751f82cf805bc4a9e972037ef12bf519f52cd92480", size = 60337, upload-time = "2023-05-04T02:16:48.847Z" },
+    { url = "https://files.pythonhosted.org/packages/07/18/94a45c8c50592d5cf7d73a9111053917c3684fda031c988041396bb3e588/django_taggit-5.0.1-py3-none-any.whl", hash = "sha256:a0ca8a28b03c4b26c2630fd762cb76ec39b5e41abf727a7b66f897a625c5e647", size = 61141, upload-time = "2023-10-29T11:56:57.954Z" },
 ]
 
 [[package]]
@@ -1802,7 +1802,7 @@ wheels = [
 
 [[package]]
 name = "wagtail"
-version = "6.1.3"
+version = "6.2.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyascii" },
@@ -1823,9 +1823,9 @@ dependencies = [
     { name = "telepath" },
     { name = "willow", extra = ["heif"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/61/a4/bf58192e579d76cab95bbaa326a3a40a7cb40066a8950c49a5fe4d85282e/wagtail-6.1.3.tar.gz", hash = "sha256:8f4908ab1b6b963a8aa7adf8f0ec738cd1dc79b9816c6d5f59018f600a404378", size = 6325945, upload-time = "2024-07-11T10:49:12.358Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4a/d1/3b7b2539bf5feb7e3efea60153dc71562bb85fd3e50c48257c9b850f9aa6/wagtail-6.2.4.tar.gz", hash = "sha256:401c2395b81d8581b2954892f0fb0df8440f716dc75f35fa274ce53c03c9aba2", size = 6574418, upload-time = "2025-06-17T15:52:36.656Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/a7/ec89af0592a9dfdf9a3137ad82bb4133543c5d6d749b7e6d7645a1f82d79/wagtail-6.1.3-py3-none-any.whl", hash = "sha256:b6c4d5705adf51a5e49ea416032dd0a6534588fc31c5c9a95f698e6ddec0a203", size = 8779870, upload-time = "2024-07-11T10:49:06.927Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/99/021bc022f62b45bfaf23955908789481c1477b6381817768c14c3a4e897b/wagtail-6.2.4-py3-none-any.whl", hash = "sha256:eee3a3d1aca209796f704e4c4d2455086a714359c913fbf4705e14b83d92e4a8", size = 9073182, upload-time = "2025-06-17T15:52:31.27Z" },
 ]
 
 [[package]]
