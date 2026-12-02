@@ -8,7 +8,7 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.10,<4.0"
 dependencies = [
-    "wagtail>=6.3.8,<6.4.0", # Latest LTS
+    "wagtail>=6.4.2,<6.5.0",
     "django>=4.2.27,<4.3.0", # Latest LTS
     "dj-database-url>=2.1.0,<3.0.0",
     "psycopg2-binary>=2.9.9,<3.0.0",
@@ -62,7 +62,7 @@ packages = [
 [tool.uv]
 exclude-newer = "7 days"
 constraint-dependencies = [
-    "wagtail==6.3.8",
+    "wagtail==6.4.2",
     "wagtail-content-import==0.13.2",
     "wagtail-modeladmin==2.2.0",
     "wagtailmedia==0.17.2",

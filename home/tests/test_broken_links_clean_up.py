@@ -75,6 +75,7 @@ class TestBrokenLinks(TestCase):
         PageBuilder.link_related(self.health_info, [self_help, index])
 
         index.delete()
+        self.health_info.refresh_from_db()
         related_pages = [rp.value for rp in self.health_info.related_pages]
         call_command("broken_links_clean_up", stdout=output)
 

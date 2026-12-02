@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 
 import pytest
-from wagtail.models import Locale
+from wagtail.models import Locale, ReferenceIndex
 
 from home.models import HomePage, OrderedContentSet, WhatsAppTemplate
 from home.wagtail_hooks import SubmitToMetaBulkAction
@@ -86,6 +86,7 @@ class TestBeforeDeletePageHook:
         ocs.pages.append(("pages", {"contentpage": page}))
         ocs.save()
         ocs.save_revision().publish()
+        ReferenceIndex.create_or_update_for_object(ocs)
         ocs_edit_url = f"/admin/snippets/home/orderedcontentset/edit/{ocs.id}/"
 
         url = f"/admin/pages/{page.id}/delete/"

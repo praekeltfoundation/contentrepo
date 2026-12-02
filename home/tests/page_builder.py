@@ -4,7 +4,7 @@ from typing import Any, ClassVar, Generic, TypeVar
 
 from taggit.models import Tag  # type: ignore
 from wagtail.blocks import RichTextBlock, StructBlock  # type: ignore
-from wagtail.models import Page  # type: ignore
+from wagtail.models import Page, ReferenceIndex  # type: ignore
 
 from home.models import (
     Assessment,
@@ -385,4 +385,5 @@ class PageBuilder(Generic[TPage]):
         if publish:
             rev.publish()
         page.refresh_from_db()
+        ReferenceIndex.create_or_update_for_object(page)
         return page

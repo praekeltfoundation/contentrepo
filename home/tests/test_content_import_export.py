@@ -2801,6 +2801,7 @@ class TestExportImportRoundtrip:
         # link to is deleted. We don't currently do that, so for now we just
         # make sure that we skip such links during export.
         sh_page = Page.objects.get(pk=self_help.id)
+        health_info.refresh_from_db()
         assert [rp.value for rp in health_info.related_pages] == [sh_page, None]
 
         impexp.export_reimport()

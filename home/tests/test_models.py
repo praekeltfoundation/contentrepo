@@ -15,6 +15,7 @@ from wagtail.images import get_image_model
 from wagtail.models import (
     Locale,  # type: ignore
     Page,
+    ReferenceIndex,
     Workflow,
     WorkflowState,
 )
@@ -133,6 +134,7 @@ class ContentPageTests(TestCase):
         ocs.pages.append(("pages", {"contentpage": test_page}))
         ocs.save()
         ocs.save_revision().publish()
+        ReferenceIndex.create_or_update_for_object(ocs)
 
         page_links, ocs_links, wat_links = test_page.get_all_links()
 
@@ -178,7 +180,7 @@ class ContentPageTests(TestCase):
     def test_template_create_with_pt_language(
         self, mock_create_whatsapp_template: Any
     ) -> None:
-        page = create_page(is_whatsapp_template=True)
+        page = create_page(is_new_whatsapp_template=True)
         pt, _created = Locale.objects.get_or_create(language_code="pt")
         mock_create_whatsapp_template.assert_called_with(
             f"wa-title_{page.get_latest_revision().id}",

@@ -116,7 +116,23 @@ class CustomIndexViewOrdered(SpreadsheetExportMixinOrdered, IndexViewOrdered):
         return queryset
 
 
-class WhatsAppTemplateChooseView(ChooseView):
+class WhatsAppTemplateChooserSearchMixin:
+    def filter_object_list(self: Any, objects: Any) -> Any:
+        query = self.request.GET.get("q", "").strip()
+        if not query:
+            return objects
+
+        self.filter_form.is_searching = True
+        self.filter_form.search_query = query
+        return objects.filter(
+            Q(slug__icontains=query)
+            | Q(category__icontains=query)
+            | Q(message__icontains=query)
+            | Q(locale__language_code__icontains=query)
+        )
+
+
+class WhatsAppTemplateChooseView(WhatsAppTemplateChooserSearchMixin, ChooseView):
     def get_object_list(self):
         return super().get_object_list().select_related("locale")
 
@@ -130,7 +146,9 @@ class WhatsAppTemplateChooseView(ChooseView):
         ]
 
 
-class WhatsAppTemplateChooseResultsView(ChooseResultsView):
+class WhatsAppTemplateChooseResultsView(
+    WhatsAppTemplateChooserSearchMixin, ChooseResultsView
+):
     def get_object_list(self):
         return super().get_object_list().select_related("locale")
 

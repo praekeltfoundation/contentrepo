@@ -889,6 +889,7 @@ class ContentPage(UniqueSlugMixin, Page, ContentImportMixin):
                 else:
                     raise Exception("Unknown model link")
 
+        page_links.sort(key=lambda link: link[0].endswith("#tab-promotional"))
         return page_links, orderedcontentset_links, whatsapp_template_links
 
     def short_description(description: str) -> Callable[[F], F]:
