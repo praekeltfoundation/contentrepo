@@ -44,6 +44,7 @@ from .page_builder import (
     ExVal,
     FormBtn,
     FormListItem,
+    ListItem,
     MBlk,
     MBody,
     NextBtn,
@@ -219,7 +220,7 @@ class TestContentPageAPI:
 
     def test_import_button_text(self, admin_client):
         """
-        Test that the import button on picker button template has the correct text
+        Test that the content import action-menu item has the correct text
         """
         page = self.create_content_page()
         url = f"/admin/pages/{page.id}/edit/"
@@ -231,16 +232,14 @@ class TestContentPageAPI:
         # Use BeautifulSoup to parse the HTML content
         soup = BeautifulSoup(content_str, "html.parser")
 
-        # confirm the correct template is rendered
-        assertTemplateUsed(response, "wagtail_content_import/picker_buttons_base.html")
+        # Confirm the Wagtail 6+ action-menu template is rendered.
+        assertTemplateUsed(response, "wagtail_content_import/import_menu_item.html")
 
-        # Find the div with the specified class
-        div_element = soup.find(
-            "div", class_="content-import button button-longrunning dropdown-toggle"
-        )
+        # Find the content import action-menu item.
+        import_link = soup.find("a", class_="content-import button button-longrunning")
 
-        # Check if the text is present in the div's contents
-        assert div_element and "Import web from doc" in div_element.get_text(
+        # Check if the text is present in the link's contents.
+        assert import_link and "Import from Local file" in import_link.get_text(
             strip=True
         ), "Text not found on the page."
 
@@ -914,11 +913,11 @@ class TestWhatsAppMessages:
 
     def create_content_page(
         self,
-        buttons: list[Btn] | None = None,
+        buttons: list[Btn | dict[str, Any]] | None = None,
         list_title: str | None = None,
-        list_items: list[str] | None = None,
+        list_items: list[ListItem] | None = None,
         footer: str | None = None,
-        whatsapp_template_example_values: list[ExVal] | None = None,
+        whatsapp_template_example_values: list[ExVal | tuple[str, str]] | None = None,
         whatsapp_template_image: int | None = None,
         whatsapp_template_category: str | None = None,
         whatsapp_template_submission_name: str | None = None,
@@ -963,6 +962,7 @@ class TestWhatsAppMessages:
             mk_test_img()
             image_object = Image.objects.first()
         if whatsapp_template_submission_name:
+            assert whatsapp_template_slug is not None
             title = whatsapp_template_slug
             template = WhatsAppTemplate.objects.create(
                 category=whatsapp_template_category,
@@ -980,10 +980,15 @@ class TestWhatsAppMessages:
             )
             blocks.append(template)
         else:
+            block_buttons: list[Btn] = []
+            for button in buttons or []:
+                if not isinstance(button, Btn):
+                    raise TypeError("WhatsApp message buttons must be Btn instances")
+                block_buttons.append(button)
             blocks.append(
                 WABlk(
                     "Test WhatsApp Message 1",
-                    buttons=buttons or [],
+                    buttons=block_buttons,
                     list_title=list_title or "",
                     list_items=list_items or [],
                     footer=footer or "",

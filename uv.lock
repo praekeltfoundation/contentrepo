@@ -13,9 +13,10 @@ exclude-newer-span = "P7D"
 
 [manifest]
 constraints = [
-    { name = "wagtail", specifier = "==6.2.4" },
-    { name = "wagtail-modeladmin", specifier = "==2.0.0" },
-    { name = "wagtailmedia", specifier = "==0.15.1" },
+    { name = "wagtail", specifier = "==6.3.8" },
+    { name = "wagtail-content-import", specifier = "==0.13.2" },
+    { name = "wagtail-modeladmin", specifier = "==2.2.0" },
+    { name = "wagtailmedia", specifier = "==0.17.2" },
 ]
 
 [[package]]
@@ -276,10 +277,10 @@ requires-dist = [
     { name = "psycopg2-binary", specifier = ">=2.9.9,<3.0.0" },
     { name = "pyparsing", specifier = ">=3.2.3,<4.0.0" },
     { name = "sentry-sdk", specifier = ">=2.8.0,<3.0.0" },
-    { name = "wagtail", specifier = ">=6.2.4,<6.3.0" },
-    { name = "wagtail-content-import", specifier = ">=0.11.0,<0.12.0" },
-    { name = "wagtail-modeladmin", specifier = ">=2.0.0,<3.0.0" },
-    { name = "wagtailmedia", specifier = ">=0.15.1,<0.16.0" },
+    { name = "wagtail", specifier = ">=6.3.8,<6.4.0" },
+    { name = "wagtail-content-import", specifier = ">=0.13.2,<0.14.0" },
+    { name = "wagtail-modeladmin", specifier = ">=2.2.0,<2.3.0" },
+    { name = "wagtailmedia", specifier = ">=0.17.2,<0.18.0" },
     { name = "whitenoise", specifier = ">=6.12.0,<7.0.0" },
 ]
 
@@ -1802,7 +1803,7 @@ wheels = [
 
 [[package]]
 name = "wagtail"
-version = "6.2.4"
+version = "6.3.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyascii" },
@@ -1823,46 +1824,47 @@ dependencies = [
     { name = "telepath" },
     { name = "willow", extra = ["heif"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/d1/3b7b2539bf5feb7e3efea60153dc71562bb85fd3e50c48257c9b850f9aa6/wagtail-6.2.4.tar.gz", hash = "sha256:401c2395b81d8581b2954892f0fb0df8440f716dc75f35fa274ce53c03c9aba2", size = 6574418, upload-time = "2025-06-17T15:52:36.656Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/db/70e02e8e86a6ea186365c0978de3677c455b4b67c6f346ae9353e3423df6/wagtail-6.3.8.tar.gz", hash = "sha256:9c7695457f18e7a6e7815ffbc0d64be0ecb956ed896eaf107df8b5768648a7f2", size = 6644553, upload-time = "2026-03-03T15:52:12.485Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ef/99/021bc022f62b45bfaf23955908789481c1477b6381817768c14c3a4e897b/wagtail-6.2.4-py3-none-any.whl", hash = "sha256:eee3a3d1aca209796f704e4c4d2455086a714359c913fbf4705e14b83d92e4a8", size = 9073182, upload-time = "2025-06-17T15:52:31.27Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/82/fe591421beb91c29173806777db5bedb59ed1b8ca4d6d8caf4dd9522d204/wagtail-6.3.8-py3-none-any.whl", hash = "sha256:cbe241055234a3dac0f4ae73992cd0519340ab66c2bc4077257929d392ec19b2", size = 9131605, upload-time = "2026-03-03T15:52:06.557Z" },
 ]
 
 [[package]]
 name = "wagtail-content-import"
-version = "0.11.0"
+version = "0.13.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "python-docx" },
     { name = "wagtail" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/42/a2/7e9ccb11baaea17762eb1de356addb84698d0f2ac2322a7a60f172103f95/wagtail_content_import-0.13.2.tar.gz", hash = "sha256:405d17d2b48d7c38a16f00a8ef93cb013c967a2fb91e664ab7cddc79d93db4ed", size = 20487, upload-time = "2026-02-19T13:46:15.622Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7c/60/74e0b78287bdc1ed0fd2eec927bba779926fd7705cb875d204dd063a4cb3/wagtail_content_import-0.11.0-py3-none-any.whl", hash = "sha256:d8ac016a8295f1bc2569eba43e285e249b6bab0d39cbfefd071fb02c8598b4d0", size = 39213, upload-time = "2023-11-06T11:20:06.883Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/96/a120ef2d1b9989ccc5c91864920dd0301cad13ada708401818b8605644f3/wagtail_content_import-0.13.2-py3-none-any.whl", hash = "sha256:8dd0ffe637e5b3dd5127af810586f952d58e89418567332aa8784a2838c7e44a", size = 34445, upload-time = "2026-02-19T13:46:14.362Z" },
 ]
 
 [[package]]
 name = "wagtail-modeladmin"
-version = "2.0.0"
+version = "2.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "wagtail" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/cf/237bea2abaf8a71b93ea152bb39e62a939453753c3794aaca32b9aac12e6/wagtail_modeladmin-2.0.0.tar.gz", hash = "sha256:3794c854b86d69ad1b2ec4f3ee5e6852ff8cb0505bd9151186ef26e0a88d84bc", size = 134939, upload-time = "2024-02-05T17:19:31.6Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/72/e687aa58e21708655ceaa731586803031385be82eea0876e4268665e8dc4/wagtail_modeladmin-2.2.0.tar.gz", hash = "sha256:41e12f9a79f8c1595fce73bd6b51007422f258089564f9df8e09a82246a8e133", size = 140057, upload-time = "2025-04-25T12:17:26.925Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/23/ab5bbdc07732d90410f16f0d20eacba9772467458784a7dfaa7fe1e34c0d/wagtail_modeladmin-2.0.0-py3-none-any.whl", hash = "sha256:36931ce4b2c2bb56d0367317b29786eb001344b7c9a1cd4f719d7f11efeae71b", size = 263510, upload-time = "2024-02-05T17:19:29.233Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/29/0f5f4e7ce521836092ad878d032410dd7563e1ac2b06af0deb9e19032ef0/wagtail_modeladmin-2.2.0-py3-none-any.whl", hash = "sha256:60ea08b128761b5b6a1cbfe3c8ab828fba13e41ff3d7563a0b8c62c8fe36c4ce", size = 265632, upload-time = "2025-04-25T12:17:25.538Z" },
 ]
 
 [[package]]
 name = "wagtailmedia"
-version = "0.15.1"
+version = "0.17.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "wagtail" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cd/76/c977b19ef962c7ae11258451b1b07f13bd9025de85476a2a7ea06336f9fa/wagtailmedia-0.15.1.tar.gz", hash = "sha256:1d16610f3b0f4b31012135ed4069c16da23fe9d69420969a5030d61e559b2144", size = 51835, upload-time = "2024-02-11T18:40:38.596Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/4d/b4a3ef902b25100bd60a02bd13904cc242fba4fcc6c04a5f7af3df2c62a3/wagtailmedia-0.17.2.tar.gz", hash = "sha256:4457e267fc53d8db4c9eb9a48d27f4b47b0823a9f7d0820f2dd98f1ba5d58600", size = 54744, upload-time = "2025-10-18T11:25:12.552Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/9a/a5f19b268cca27776820e73c850972bce91dc9fd7262066660f70b4bc94f/wagtailmedia-0.15.1-py3-none-any.whl", hash = "sha256:4aff072de282ea3c0e5df8525e620e27752f8e0a0a223b48f89d89a5c0f6b335", size = 82598, upload-time = "2024-02-11T18:40:37.072Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/bc/ae731d7583e2c1c1416c789714ce8703a75a04a0475384a8ec7fb645990b/wagtailmedia-0.17.2-py3-none-any.whl", hash = "sha256:abe10c6341fbc41ebc30d2955fff00abf6160bc473a5f9f1106d69111045c202", size = 89753, upload-time = "2025-10-18T11:25:10.923Z" },
 ]
 
 [[package]]
