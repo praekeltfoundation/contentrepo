@@ -1273,7 +1273,6 @@ class TestImportExport:
 
         assert e.value.row_num == 4
         assert e.value.message == [
-            "Validation error: variation_messages - The minimum number of items is 1",
             "Validation error: variation_messages - Ensure this value has at most 4096 characters (it has 4097).",
         ]
 
@@ -1319,7 +1318,6 @@ class TestImportExport:
             xlsx_impexp.import_file("max_char_variation.xlsx", purge=True)
         assert e.value.row_num == 3
         assert e.value.message == [
-            "Validation error: variation_messages - The minimum number of items is 1",
             "Validation error: variation_messages - Ensure this value has at most 4096 characters (it has 4319).",
         ]
 
@@ -1332,7 +1330,6 @@ class TestImportExport:
             xlsx_impexp.import_file("max_char_WA_body.xlsx", purge=True)
         assert e.value.row_num == 3
         assert e.value.message == [
-            "Validation error: message - The minimum number of items is 1",
             "Validation error: message - Ensure this value has at most 4096 characters (it has 4319).",
         ]
 

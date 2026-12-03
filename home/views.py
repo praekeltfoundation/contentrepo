@@ -68,7 +68,12 @@ logger = logging.getLogger(__name__)
 
 
 class CustomIndexView(SpreadsheetExportMixin, IndexView):
-    pass
+    def get_filters_params(self, params=None):
+        if params is None:
+            params = self.params
+        if hasattr(params, "lists"):
+            return super().get_filters_params(params)
+        return dict(params)
 
 
 class CustomIndexViewAssessment(SpreadsheetExportMixinAssessment, IndexViewAssessment):
@@ -212,6 +217,7 @@ class PageViewFilterSet(WagtailFilterSet):
 class ContentPageReportView(ReportView):
     header_icon = "time"
     title = "Content Pages"
+    index_results_url_name = "stale_content_report"
     template_name = "reports/stale_content_report.html"
     filterset_class = StaleContentReportFilterSet
     list_export = PageReportView.list_export + ["last_published_at", "view_counter"]
@@ -228,6 +234,7 @@ class ContentPageReportView(ReportView):
 class PageViewReportView(ReportView):
     header_icon = "doc-empty"
     page_title = "Page views"
+    index_results_url_name = "page_view_report"
     template_name = "reports/page_view_report.html"
     filterset_class = PageViewFilterSet
     paginate_by = None
