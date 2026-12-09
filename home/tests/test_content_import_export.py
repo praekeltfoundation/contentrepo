@@ -353,7 +353,9 @@ def null_to_emptystr(page: DbDict) -> DbDict:
     return page | {"fields": fields}
 
 
-WEB_PARA_RE = re.compile(r'^<div class="block-paragraph">(.*)</div>$')
+WEB_PARA_RE = re.compile(
+    r'^<div class="(?:w-block-paragraph )?block-paragraph">(.*)</div>$'
+)
 
 
 @per_page

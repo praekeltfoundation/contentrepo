@@ -957,7 +957,12 @@ class ContentPage(UniqueSlugMixin, Page, ContentImportMixin):
 
     @short_description("Web Body")
     def web_body(self) -> str:
-        return truncatechars(str(self.body), self.body_truncate_size)
+        # Wagtail 7.4 adds structural ``w-block-*`` classes to rendered
+        # StreamField blocks. Remove those classes from this admin summary so
+        # the truncation remains based on the content markup, not Wagtail's
+        # presentation-only class names.
+        rendered_body = re.sub(r"\bw-block-[\w-]+\s*", "", str(self.body))
+        return truncatechars(rendered_body, self.body_truncate_size)
 
     @short_description("Parent")
     def parental(self) -> Page:
