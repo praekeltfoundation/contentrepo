@@ -1,10 +1,15 @@
 from unittest.mock import Mock
 
 import pytest
+from django.conf import settings
 from wagtail.models import Locale, ReferenceIndex
 
 from home.models import HomePage, OrderedContentSet, WhatsAppTemplate
-from home.wagtail_hooks import SubmitToMetaBulkAction
+from home.wagtail_hooks import (
+    OrderedContentSetViewSet,
+    SubmitToMetaBulkAction,
+    WhatsAppTemplateAdmin,
+)
 
 from .page_builder import PageBtn, PageBuilder, WABlk, WABody
 
@@ -107,6 +112,15 @@ class TestBeforeDeletePageHook:
 
         assert len(messages) == 1
         assert str(messages[0]) == "<br>".join(msg)
+
+
+def test_standalone_snippet_menu_order():
+    """WhatsApp Templates should be a top-level item after Ordered Content Sets."""
+    assert WhatsAppTemplateAdmin.add_to_admin_menu == (
+        settings.ENABLE_STANDALONE_WHATSAPP_TEMPLATES
+    )
+    assert WhatsAppTemplateAdmin.menu_item_is_registered is True
+    assert WhatsAppTemplateAdmin.menu_order > OrderedContentSetViewSet.menu_order
 
 
 class DummyWhatsAppTemplate:

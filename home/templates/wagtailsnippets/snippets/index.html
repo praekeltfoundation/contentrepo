@@ -4,7 +4,7 @@
 {% block content %}
     {% include 'wagtailadmin/shared/headers/slim_header.html' %}
     {% fragment as base_action_locale %}{% if locale %}{% include 'wagtailadmin/shared/locale_selector.html' with theme="large" %}{% endif %}{% endfragment %}
-    {% fragment as action_url_add_snippet %}{% if can_add_snippet %}{% url view.add_url_name %}{% if locale %}?locale={{ locale.language_code }}{% endif %}{% endif %}{% endfragment %}
+    {% fragment as action_url_add_snippet %}{% if can_add %}{% url view.add_url_name %}{% if locale %}?locale={{ locale.language_code }}{% endif %}{% endif %}{% endfragment %}
     {% fragment as action_text_snippet %}{% blocktrans trimmed with snippet_type_name=model_opts.verbose_name %}Add {{ snippet_type_name }}{% endblocktrans %}{% endfragment %}
 
     {% fragment as extra_actions %}
@@ -13,11 +13,11 @@
         {% endif %}
 	{# begin customisation #}
         {% if view.list_export or user_can_create %}
-            <div class="actionbutton">
-                {% if user_can_create %}
-                    {% include 'wagtailsnippets/snippets/includes/button.html' with button=view.button_helper.add_button %}
-                {% endif %}
-            </div>
+            {% if can_add %}
+                <div class="actionbutton">
+                    <a href="{{ action_url_add_snippet }}" class="button bicolor button--icon">{% icon name="plus" wrapped=1 %}{{ action_text_snippet }}</a>
+                </div>
+            {% endif %}
             {% block import_button %}
                 <div class="actionbutton">
                         <div class="dropdown dropdown-button match-width col">
@@ -31,7 +31,7 @@
 	{# end customisation #}
     {% endfragment %}
 
-    {% include 'wagtailadmin/shared/header.html' with title=model_opts.verbose_name_plural|capfirst icon=header_icon search_url=search_url base_actions=base_action_locale action_url=action_url_add_snippet action_icon="plus" action_text=action_text_snippet extra_actions=extra_actions search_results_url=index_results_url %}
+    {% include 'wagtailadmin/shared/header.html' with title=model_opts.verbose_name_plural|capfirst icon=header_icon search_url=search_url base_actions=base_action_locale extra_actions=extra_actions search_results_url=index_results_url %}
     <div class="nice-padding{% if filters %} filterable{% endif %}">
         <div id="listing-results" class="snippets">
             {% include "wagtailsnippets/snippets/index_results.html" %}

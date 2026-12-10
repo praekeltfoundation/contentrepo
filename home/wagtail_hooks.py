@@ -270,8 +270,10 @@ class WhatsAppTemplateAdmin(SnippetViewSet):
     model = WhatsAppTemplate
     body_truncate_size = 200
     icon = "order"
-    menu_order = 200
+    menu_order = 201
     add_to_admin_menu = settings.ENABLE_STANDALONE_WHATSAPP_TEMPLATES
+    # Keep this snippet out of the generic Snippets index when the feature is disabled.
+    menu_item_is_registered = True
     add_to_settings_menu = False
     exclude_from_explorer = False
     list_export = "slug"

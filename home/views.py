@@ -68,6 +68,10 @@ logger = logging.getLogger(__name__)
 
 
 class CustomIndexView(SpreadsheetExportMixin, IndexView):
+    @property
+    def admin_body_class(self) -> str:
+        return "contentpage-admin"
+
     def get_filters_params(self, params=None):
         if params is None:
             params = self.params
