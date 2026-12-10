@@ -3,7 +3,7 @@
 {% load wagtailadmin_tags wagtailcore_tags i18n static wagtailsettings_tags version_tags container_tags %}
 {% get_settings %}
 {% block furniture %}
-    <link rel="stylesheet" type="text/css" href="{% static 'css/contentrepo.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/contentrepo-admin.css' %}">
     <template data-wagtail-sidebar-branding-logo>{% block branding_logo %}
       {% if settings.home.SiteSettings.favicon %}
         <img src={{settings.home.SiteSettings.favicon.url }} alt={{settings.home.SiteSettings.title}} width="80" />

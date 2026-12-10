@@ -1,10 +1,12 @@
+from functools import cache
+from typing import Any
+
 from .models import (  # isort:skip
     ContentPage,
     ContentPageTag,
     WhatsAppTemplate,
     TriggeredContent,
 )
-from typing import Any
 
 from django.core.exceptions import MultipleObjectsReturned
 from django.http.response import Http404
@@ -22,7 +24,11 @@ from home.serializers_v3 import ContentPageSerializerV3, WhatsAppTemplateSeriali
 
 from .models import ContentPageIndex, Page
 
-DEFAULT_LOCALE = Site.objects.get(is_default_site=True).root_page.locale.language_code
+
+@cache
+def get_default_locale() -> str:
+    return Site.objects.get(is_default_site=True).root_page.locale.language_code
+
 
 VALID_CHANNELS = {"", "web", "whatsapp", "sms", "ussd", "messenger", "viber"}
 
@@ -93,7 +99,7 @@ class WhatsAppTemplateViewset(BaseAPIViewSet):
         if slug:
             queryset_to_return = queryset_to_return.filter(slug__icontains=slug)
 
-        locale = self.request.query_params.get("locale", DEFAULT_LOCALE)
+        locale = self.request.query_params.get("locale") or get_default_locale()
         if locale:
             queryset_to_return = queryset_to_return.filter(locale__language_code=locale)
         return queryset_to_return
@@ -222,7 +228,9 @@ class ContentPagesV3APIViewset(PagesAPIViewSet):
         draft_queryset = all_queryset.filter(has_unpublished_changes=True)
         live_queryset = all_queryset.filter(live=True)
 
-        locale = self.request.query_params.get("locale", DEFAULT_LOCALE).casefold()
+        locale = (
+            self.request.query_params.get("locale") or get_default_locale()
+        ).casefold()
         slug = self.request.query_params.get("slug", "").casefold()
         title = self.request.query_params.get("title", "").casefold()
         trigger = self.request.query_params.get("trigger", "").casefold()

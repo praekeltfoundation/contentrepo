@@ -68,7 +68,7 @@ class UniqueSlugMixin:
     Ensures that slugs are unique per locale
     """
 
-    def is_slug_available(self, slug: str, PO: type[Page] = Page) -> bool:
+    def is_slug_available(self: Any, slug: str, PO: type[Page] = Page) -> bool:
         pages = PO.objects.filter(
             locale=self.locale_id or self.get_default_locale(), slug=slug
         )
@@ -76,7 +76,7 @@ class UniqueSlugMixin:
             pages = pages.exclude(pk=self.pk)
         return not pages.exists()
 
-    def get_unique_slug(self, slug: str, PO: type[Page] = Page) -> str:
+    def get_unique_slug(self: Any, slug: str, PO: type[Page] = Page) -> str:
         suffix = 1
         candidate_slug = slug
         while not self.is_slug_available(candidate_slug, PO):
@@ -84,8 +84,8 @@ class UniqueSlugMixin:
             candidate_slug = f"{slug}-{suffix}"
         return candidate_slug
 
-    def clean(self, PO: type[Page] = Page) -> None:
-        super().clean()
+    def clean(self: Any, PO: type[Page] = Page) -> None:
+        super().clean()  # type: ignore[unresolved-attribute]
 
         if not self.is_slug_available(self.slug, PO):
             page = PO.objects.get(locale=self.locale, slug=self.slug)
@@ -330,6 +330,20 @@ class WhatsappBlock(blocks.StructBlock):
         form_classname = "whatsapp-message-block struct-block"
 
     def clean(self, value: dict[str, Any]) -> dict[str, Any]:
+        variation_messages = value.get("variation_messages") or []
+        value = {
+            **value,
+            "buttons": value.get("buttons") or [],
+            "list_items": value.get("list_items") or [],
+            "variation_messages": [
+                {
+                    **dict(message),
+                    "variation_restrictions": message.get("variation_restrictions")
+                    or [],
+                }
+                for message in variation_messages
+            ],
+        }
         result = super().clean(value)
         errors = {}
 
@@ -875,11 +889,12 @@ class ContentPage(UniqueSlugMixin, Page, ContentImportMixin):
                 else:
                     raise Exception("Unknown model link")
 
+        page_links.sort(key=lambda link: link[0].endswith("#tab-promotional"))
         return page_links, orderedcontentset_links, whatsapp_template_links
 
     def short_description(description: str) -> Callable[[F], F]:
         def set_short_description(func: F) -> F:
-            func.short_description = description  # type: ignore[attr-defined]
+            setattr(func, "short_description", description)  # noqa: B010
             return func
 
         return set_short_description
@@ -942,13 +957,18 @@ class ContentPage(UniqueSlugMixin, Page, ContentImportMixin):
 
     @short_description("Web Body")
     def web_body(self) -> str:
-        return truncatechars(str(self.body), self.body_truncate_size)
+        # Wagtail 7.4 adds structural ``w-block-*`` classes to rendered
+        # StreamField blocks. Remove those classes from this admin summary so
+        # the truncation remains based on the content markup, not Wagtail's
+        # presentation-only class names.
+        rendered_body = re.sub(r"\bw-block-[\w-]+\s*", "", str(self.body))
+        return truncatechars(rendered_body, self.body_truncate_size)
 
     @short_description("Parent")
     def parental(self) -> Page:
         return self.get_parent()
 
-    def clean(self) -> None:  # type: ignore[override]
+    def clean(self, PO: type[Page] = Page) -> None:  # type: ignore[override]
         super().clean(Page)
         errors: dict[str, str] = {}
 
@@ -1026,7 +1046,7 @@ class OrderedContentSet(
             for x in self.get_latest_revision_as_object().profile_fields
         ]
 
-    profile_field.short_description = "Profile Fields"
+    setattr(profile_field, "short_description", "Profile Fields")  # noqa: B010
 
     def page(self):
         if self.pages:
@@ -1036,42 +1056,42 @@ class OrderedContentSet(
             ]
         return ["-"]
 
-    page.short_description = "Page Slugs"
+    setattr(page, "short_description", "Page Slugs")  # noqa: B010
 
     def time(self):
         if self.pages:
             return [(self._get_field_value(p, "time")) for p in self.pages]
         return ["-"]
 
-    time.short_description = "Time"
+    setattr(time, "short_description", "Time")  # noqa: B010
 
     def unit(self):
         if self.pages:
             return [(self._get_field_value(p, "unit")) for p in self.pages]
         return ["-"]
 
-    unit.short_description = "Unit"
+    setattr(unit, "short_description", "Unit")  # noqa: B010
 
     def before_or_after(self):
         if self.pages:
             return [(self._get_field_value(p, "before_or_after")) for p in self.pages]
         return ["-"]
 
-    before_or_after.short_description = "Before Or After"
+    setattr(before_or_after, "short_description", "Before Or After")  # noqa: B010
 
     def contact_field(self):
         if self.pages:
             return [(self._get_field_value(p, "contact_field")) for p in self.pages]
         return ["-"]
 
-    contact_field.short_description = "Contact Field"
+    setattr(contact_field, "short_description", "Contact Field")  # noqa: B010
 
     def num_pages(self):
         return len(self.pages)
 
-    num_pages.short_description = "Number of Pages"
+    setattr(num_pages, "short_description", "Number of Pages")  # noqa: B010
 
-    def _get_field_value(self, page: Page, field: str, raw: bool = False) -> any:
+    def _get_field_value(self, page: Page, field: str, raw: bool = False) -> Any:
         try:
             if value := page.value[field]:
                 return value if raw else f"{value}"
@@ -1083,7 +1103,9 @@ class OrderedContentSet(
     def latest_draft_profile_fields(self):
         return self.get_latest_revision_as_object().profile_fields
 
-    latest_draft_profile_fields.short_description = "Profile Fields"
+    setattr(  # noqa: B010
+        latest_draft_profile_fields, "short_description", "Profile Fields"
+    )
 
     profile_fields = StreamField(
         [
@@ -1165,7 +1187,7 @@ class OrderedContentSet(
     def num_pages(self):
         return len(self.pages)
 
-    num_pages.short_description = "Number of Pages"
+    setattr(num_pages, "short_description", "Number of Pages")  # noqa: B010
 
     def status(self) -> str:
         workflow_state = self.workflow_states.last()
@@ -1523,8 +1545,8 @@ class WhatsAppTemplate(
     def get_category_display(self) -> str:
         return self.Category(self.category).label
 
-    get_category_display.admin_order_field = "category"
-    get_category_display.short_description = "Category"
+    setattr(get_category_display, "admin_order_field", "category")  # noqa: B010
+    setattr(get_category_display, "short_description", "Category")  # noqa: B010
 
     buttons = StreamField(
         [

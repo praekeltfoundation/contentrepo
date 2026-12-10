@@ -1,6 +1,8 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: runtime
     ports:
       - 8000:8000
     working_dir: /app
@@ -10,6 +12,7 @@ services:
       SECRET_KEY: test
       ALLOWED_HOSTS: localhost
       CSRF_TRUSTED_ORIGINS: http://localhost
+      DATABASE_URL: sqlite:////tmp/contentrepo.db
       REDIS_LOCATION: redis://redis
       LOG_LEVEL: DEBUG
   redis:

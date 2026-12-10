@@ -140,8 +140,13 @@ def _normalise_answer_ids(
     assessment: DbDict, a_list: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
     for i, a in enumerate(a_list):
-        a["id"] = f"fake:{assessment['pk']}:answer_item:{i}"
-        a["value"]["id"] = f"fake:{assessment['pk']}:answer:{i}"
+        item_id = f"fake:{assessment['pk']}:answer_item:{i}"
+        if a.get("type") == "item" and isinstance(a.get("value"), dict):
+            value = a.pop("value")
+            a.pop("type")
+            a.update(value)
+            a.pop("id", None)
+        a["id"] = item_id
     return a_list
 
 

@@ -1,0 +1,6 @@
+/* Keep the ContentPage slug and its row actions readable in the modeladmin list. */
+.contentpage-admin table.listing th.column-slug,
+.contentpage-admin table.listing td.field-slug {
+    min-width: 14rem !important;
+    width: 14rem !important;
+}

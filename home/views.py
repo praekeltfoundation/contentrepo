@@ -29,7 +29,6 @@ from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.ui.tables import Column
 from wagtail.admin.views.reports import PageReportView, ReportView
 from wagtail.admin.widgets import AdminDateInput
-from wagtail.contrib.modeladmin.views import IndexView
 from wagtail.snippets.models import get_snippet_models
 from wagtail.snippets.views.chooser import (
     ChooseResultsView,
@@ -39,6 +38,7 @@ from wagtail.snippets.views.chooser import (
 from wagtail.snippets.views.snippets import IndexView as IndexViewAssessment
 from wagtail.snippets.views.snippets import IndexView as IndexViewOrdered
 from wagtail.snippets.views.snippets import IndexView as IndexViewWhatsAppTemplate
+from wagtail_modeladmin.views import IndexView
 
 from home.whatsapp import submit_to_meta_action
 
@@ -68,7 +68,16 @@ logger = logging.getLogger(__name__)
 
 
 class CustomIndexView(SpreadsheetExportMixin, IndexView):
-    pass
+    @property
+    def admin_body_class(self) -> str:
+        return "contentpage-admin"
+
+    def get_filters_params(self, params=None):
+        if params is None:
+            params = self.params
+        if hasattr(params, "lists"):
+            return super().get_filters_params(params)
+        return dict(params)
 
 
 class CustomIndexViewAssessment(SpreadsheetExportMixinAssessment, IndexViewAssessment):
@@ -116,7 +125,23 @@ class CustomIndexViewOrdered(SpreadsheetExportMixinOrdered, IndexViewOrdered):
         return queryset
 
 
-class WhatsAppTemplateChooseView(ChooseView):
+class WhatsAppTemplateChooserSearchMixin:
+    def filter_object_list(self: Any, objects: Any) -> Any:
+        query = self.request.GET.get("q", "").strip()
+        if not query:
+            return objects
+
+        self.filter_form.is_searching = True
+        self.filter_form.search_query = query
+        return objects.filter(
+            Q(slug__icontains=query)
+            | Q(category__icontains=query)
+            | Q(message__icontains=query)
+            | Q(locale__language_code__icontains=query)
+        )
+
+
+class WhatsAppTemplateChooseView(WhatsAppTemplateChooserSearchMixin, ChooseView):
     def get_object_list(self):
         return super().get_object_list().select_related("locale")
 
@@ -130,7 +155,9 @@ class WhatsAppTemplateChooseView(ChooseView):
         ]
 
 
-class WhatsAppTemplateChooseResultsView(ChooseResultsView):
+class WhatsAppTemplateChooseResultsView(
+    WhatsAppTemplateChooserSearchMixin, ChooseResultsView
+):
     def get_object_list(self):
         return super().get_object_list().select_related("locale")
 
@@ -194,6 +221,7 @@ class PageViewFilterSet(WagtailFilterSet):
 class ContentPageReportView(ReportView):
     header_icon = "time"
     title = "Content Pages"
+    index_results_url_name = "stale_content_report"
     template_name = "reports/stale_content_report.html"
     filterset_class = StaleContentReportFilterSet
     list_export = PageReportView.list_export + ["last_published_at", "view_counter"]
@@ -209,7 +237,8 @@ class ContentPageReportView(ReportView):
 
 class PageViewReportView(ReportView):
     header_icon = "doc-empty"
-    title = "Page views"
+    page_title = "Page views"
+    index_results_url_name = "page_view_report"
     template_name = "reports/page_view_report.html"
     filterset_class = PageViewFilterSet
     paginate_by = None
@@ -222,7 +251,7 @@ class PageViewReportView(ReportView):
 
     def get_views_data(self):
         view_per_month = list(
-            self.get_filtered_queryset()[1]
+            self.get_filtered_queryset()
             .annotate(month=TruncMonth("timestamp"))
             .values("month")
             .annotate(x=F("month"), y=Count("page_id"))
@@ -247,6 +276,17 @@ class UploadThread(threading.Thread):
         self.result_queue = queue.Queue()
         self.progress_queue = queue.Queue()
         super().__init__(**kwargs)
+
+
+def find_upload_thread(name: str) -> UploadThread | None:
+    return next(
+        (
+            thread
+            for thread in threading.enumerate()
+            if isinstance(thread, UploadThread) and thread.name == name
+        ),
+        None,
+    )
 
 
 class ContentUploadThread(UploadThread):
@@ -369,14 +409,7 @@ class OrderedContentSetUploadView(View):
     template_name = "orderedcontentset_upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (
-                t
-                for t in threading.enumerate()
-                if t.name == "OrderedContentSetUploadThread"
-            ),
-            None,
-        )
+        thread = find_upload_thread("OrderedContentSetUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})
@@ -427,9 +460,7 @@ class ContentUploadView(View):
     template_name = "upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (t for t in threading.enumerate() if t.name == "ContentUploadThread"), None
-        )
+        thread = find_upload_thread("ContentUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})
@@ -481,10 +512,7 @@ class AssessmentUploadView(View):
     template_name = "assessment_upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (t for t in threading.enumerate() if t.name == "AssessmentUploadThread"),
-            None,
-        )
+        thread = find_upload_thread("AssessmentUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})
@@ -564,14 +592,7 @@ class WhatsAppTemplateUploadView(View):
     template_name = "whatsapptemplate_upload.html"
 
     def get(self, request, *args, **kwargs):
-        thread = next(
-            (
-                t
-                for t in threading.enumerate()
-                if t.name == "WhatsAppTemplateUploadThread"
-            ),
-            None,
-        )
+        thread = find_upload_thread("WhatsAppTemplateUploadThread")
         if request.headers.get("x-requested-with") == "XMLHttpRequest":
             if not thread:
                 return JsonResponse({"loading": False})

@@ -63,7 +63,7 @@ class TestWhatsAppTemplateChooser:
             {"q": "template-1-marketing"},
         )
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
         assert "template-1-marketing" in content
         assert "template-2-utility" not in content
         assert "customer-service-template" not in content
@@ -76,7 +76,7 @@ class TestWhatsAppTemplateChooser:
             "/admin/snippets/choose/home/whatsapptemplate/", {"q": "marketing"}
         )
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
         assert "template-1-marketing" in content
         assert "template-2-utility" not in content
 
@@ -88,7 +88,7 @@ class TestWhatsAppTemplateChooser:
             "/admin/snippets/choose/home/whatsapptemplate/", {"q": "customer service"}
         )
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
         assert "customer-service-template" in content
         assert "template-1-marketing" not in content
 
@@ -100,7 +100,7 @@ class TestWhatsAppTemplateChooser:
             "/admin/snippets/choose/home/whatsapptemplate/", {"q": "template"}
         )
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
         # All templates have "template" in their slug
         assert "template-1-marketing" in content
         assert "template-2-utility" in content
@@ -115,7 +115,7 @@ class TestWhatsAppTemplateChooser:
             "/admin/snippets/choose/home/whatsapptemplate/", {"q": "t"}
         )
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
         # Should find templates starting with 't'
         assert "template-1-marketing" in content or "template-2-utility" in content
 
@@ -125,7 +125,7 @@ class TestWhatsAppTemplateChooser:
         """Test that the chooser displays the expected columns."""
         response = admin_client.get("/admin/snippets/choose/home/whatsapptemplate/")
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
 
         # Check that custom columns are present in the HTML
         assert "Locale" in content
@@ -138,7 +138,7 @@ class TestWhatsAppTemplateChooser:
         """Test that the chooser displays template data in columns."""
         response = admin_client.get("/admin/snippets/choose/home/whatsapptemplate/")
         assert response.status_code == 200
-        content = response.content.decode()
+        content = response.json()["html"]
 
         # Check that actual data is displayed
         assert "template-1-marketing" in content

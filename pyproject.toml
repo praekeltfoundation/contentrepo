@@ -8,16 +8,17 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.10,<4.0"
 dependencies = [
-    "wagtail>=5.2.6,<5.3.0", # Latest LTS
-    "django>=4.2.27,<4.3.0", # Latest LTS
+    "wagtail>=7.4.4,<7.5.0",
+    "django>=5.2.19,<5.3.0", # Latest LTS
     "dj-database-url>=2.1.0,<3.0.0",
     "psycopg2-binary>=2.9.9,<3.0.0",
     "django-environ>=0.11.2,<0.12.0",
-    "wagtail-content-import>=0.11.0,<0.12.0",
-    "wagtailmedia>=0.15.1,<0.16.0",
+    "wagtail-content-import>=0.13.3,<0.14.0",
+    "wagtailmedia>=0.18.1,<0.19.0",
     "drf-spectacular>=0.27.1,<0.28.0",
     "openpyxl>=3.1.2,<4.0.0",
-    "wagtail-modeladmin>=2.0.0,<3.0.0",
+    "wagtail-modeladmin>=2.3.0,<2.4.0",
+    "pillow-heif>=0.22.0,<0.23.0",
     # These aren't needed in tests, but are probably used in production:
     "django-storages>=1.14.2,<2.0.0",
     "django-redis>=5.4.0,<6.0.0",
@@ -25,6 +26,8 @@ dependencies = [
     "boto3>=1.34.56,<2.0.0",
     "pyparsing>=3.2.3,<4.0.0",
     "markdown>=3.10,<4.0",
+    "gunicorn>=23.0.0,<24.0.0",
+    "whitenoise>=6.12.0,<7.0.0",
 ]
 
 [project.urls]
@@ -59,9 +62,11 @@ packages = [
 [tool.uv]
 exclude-newer = "7 days"
 constraint-dependencies = [
-    "wagtail==5.2.6",
-    "wagtail-modeladmin==2.0.0",
-    "wagtailmedia==0.15.1",
+    "wagtail==7.4.4",
+    "django==5.2.19",
+    "wagtail-content-import==0.13.3",
+    "wagtailmedia==0.18.1",
+    "wagtail-modeladmin==2.3.0",
 ]
 
 [tool.pytest.ini_options]
@@ -69,8 +74,6 @@ DJANGO_SETTINGS_MODULE = "contentrepo.settings.test"
 addopts = "--cov"
 filterwarnings = [
     # We can't do anything about these warnings until upstream updates.
-    "ignore::django.utils.deprecation.RemovedInDjango50Warning:home.tests.test_forms:13",  # this comes from inside Django itself
-    "ignore::django.utils.deprecation.RemovedInDjango51Warning:django.db.models.options:210",  # taggit.TaggedItem
     "ignore::DeprecationWarning:l18n.translation:17",
     "ignore::DeprecationWarning:openpyxl",
 ]

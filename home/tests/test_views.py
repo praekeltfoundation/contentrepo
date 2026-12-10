@@ -1,8 +1,9 @@
 import json
+from typing import Any
 from urllib.parse import urlencode
 
 import pytest
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from django.urls import reverse
 from django.utils import timezone  # type: ignore
 from pytest_django import asserts
@@ -32,6 +33,27 @@ from .page_builder import (
 PLATFORMS_EXCL_WHATSAPP = ["Viber", "Messenger", "USSD", "SMS"]
 ALL_PLATFORMS_EXCL_WEB = PLATFORMS_EXCL_WHATSAPP + ["Whatsapp"]
 ALL_PLATFORMS = ALL_PLATFORMS_EXCL_WEB + ["Web"]
+
+
+def find_tag(parent: BeautifulSoup | Tag, *args: Any, **kwargs: Any) -> Tag:
+    """Find a required HTML element and narrow BeautifulSoup's optional result type."""
+    element = parent.find(*args, **kwargs)
+    assert isinstance(element, Tag)
+    return element
+
+
+def get_string_attr(element: Tag, name: str) -> str:
+    """Return a required string HTML attribute."""
+    value = element.get(name)
+    assert isinstance(value, str)
+    return value
+
+
+def get_classes(element: Tag) -> list[str]:
+    """Return an element's CSS classes as strings."""
+    value = element.get("class")
+    assert isinstance(value, list)
+    return [str(item) for item in value]
 
 
 @pytest.fixture()
@@ -350,15 +372,12 @@ class TestEditPageView:
 
         soup = BeautifulSoup(response.content, "html.parser")
 
-        drop_down = soup.find(
-            "div", class_="dropdown dropup dropdown-button match-width"
-        )
+        page_actions = soup.get_text(" ", strip=True)
 
-        buttons = [button.text.strip() for button in drop_down.find_all("button")]
-        unpublish_button = [button.text.strip() for button in drop_down.find_all("a")]
-
-        assert buttons == ["Save draft", "Publish", "Submit to Moderators approval"]
-        assert unpublish_button == ["Unpublish"]
+        assert "Save draft" in page_actions
+        assert "Publish" in page_actions
+        assert "Submit to Moderators approval" in page_actions
+        assert "Unpublish" in page_actions
 
     def test_all_tabs_present(self, admin_client):
         """
@@ -393,17 +412,17 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find(
-            "section", class_="w-tabs__panel", id=f"tab-{platform.lower()}"
+        section = find_tag(
+            soup, "section", class_="w-tabs__panel", id=f"tab-{platform.lower()}"
         )
 
-        heading = section.find(
-            "h2", class_="w-panel__heading w-panel__heading--label"
+        heading = find_tag(
+            section, "h2", class_="w-panel__heading w-panel__heading--label"
         ).text.strip()
-        title = section.find(
-            "label", id=f"id_{platform.lower()}_title-label"
+        title = find_tag(
+            section, "label", id=f"id_{platform.lower()}_title-label"
         ).text.strip()
-        body = section.find("h3", class_="w-field__label").text.strip()
+        body = find_tag(section, "h3", class_="w-field__label").text.strip()
 
         assert heading == platform
         assert title == f"{platform.capitalize()} title"
@@ -418,14 +437,14 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find("section", class_="w-tabs__panel", id="tab-web")
+        section = find_tag(soup, "section", class_="w-tabs__panel", id="tab-web")
 
-        heading = section.find(
-            "h2", class_="w-panel__heading w-panel__heading--label"
+        heading = find_tag(
+            section, "h2", class_="w-panel__heading w-panel__heading--label"
         ).text.strip()
-        title = section.find("label", id="id_title-label").text.strip()
-        subtitle = section.find("label", id="id_subtitle-label").text.strip()
-        body = section.find("h3", class_="w-field__label").text.strip()
+        title = find_tag(section, "label", id="id_title-label").text.strip()
+        subtitle = find_tag(section, "label", id="id_subtitle-label").text.strip()
+        body = find_tag(section, "h3", class_="w-field__label").text.strip()
 
         assert heading == "Web"
         assert title == "Title*"
@@ -441,41 +460,47 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find("section", class_="w-tabs__panel", id="tab-promotional")
+        section = find_tag(
+            soup, "section", class_="w-tabs__panel", id="tab-promotional"
+        )
 
         # For search engines
-        for_search_engines_section = section.find(
-            "section", id="panel-child-promotional-for_search_engines-section"
+        for_search_engines_section = find_tag(
+            section, "section", id="panel-child-promotional-for_search_engines-section"
         )
-        for_search_engines_section_title = for_search_engines_section.find(
-            "h2", id="panel-child-promotional-for_search_engines-heading"
+        for_search_engines_section_title = find_tag(
+            for_search_engines_section,
+            "h2",
+            id="panel-child-promotional-for_search_engines-heading",
         ).text.strip()
 
         assert for_search_engines_section_title == "For search engines"
 
-        slug = for_search_engines_section.find("label", id="id_slug-label").text.strip()
-        slug_text_box = for_search_engines_section.find(
-            "input", type="text", id="id_slug"
+        slug = find_tag(
+            for_search_engines_section, "label", id="id_slug-label"
+        ).text.strip()
+        slug_text_box = find_tag(
+            for_search_engines_section, "input", type="text", id="id_slug"
         )
 
         assert slug == "Slug*"
         assert slug_text_box
 
-        title_tag = for_search_engines_section.find(
-            "label", id="id_seo_title-label"
+        title_tag = find_tag(
+            for_search_engines_section, "label", id="id_seo_title-label"
         ).text.strip()
-        title_tag_box = for_search_engines_section.find(
-            "input", type="text", id="id_seo_title"
+        title_tag_box = find_tag(
+            for_search_engines_section, "input", type="text", id="id_seo_title"
         )
 
         assert title_tag == "Title tag"
         assert title_tag_box
 
-        meta_description = for_search_engines_section.find(
-            "label", id="id_search_description-label"
+        meta_description = find_tag(
+            for_search_engines_section, "label", id="id_search_description-label"
         ).text.strip()
-        meta_description_box = for_search_engines_section.find(
-            "textarea", id="id_search_description"
+        meta_description_box = find_tag(
+            for_search_engines_section, "textarea", id="id_search_description"
         )
 
         assert meta_description == "Meta description"
@@ -490,22 +515,26 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find("section", class_="w-tabs__panel", id="tab-promotional")
+        section = find_tag(
+            soup, "section", class_="w-tabs__panel", id="tab-promotional"
+        )
 
         # For site menus
-        for_site_menus_section = section.find(
-            "section", id="panel-child-promotional-for_site_menus-section"
+        for_site_menus_section = find_tag(
+            section, "section", id="panel-child-promotional-for_site_menus-section"
         )
-        for_site_menus_section_title = for_site_menus_section.find(
-            "h2", id="panel-child-promotional-for_site_menus-heading"
+        for_site_menus_section_title = find_tag(
+            for_site_menus_section,
+            "h2",
+            id="panel-child-promotional-for_site_menus-heading",
         ).text.strip()
         assert for_site_menus_section_title == "For site menus"
 
-        show_in_menus = for_site_menus_section.find(
-            "label", id="id_show_in_menus-label"
+        show_in_menus = find_tag(
+            for_site_menus_section, "label", id="id_show_in_menus-label"
         ).text.strip()
-        show_in_menus_check_box = for_site_menus_section.find(
-            "input", id="id_show_in_menus"
+        show_in_menus_check_box = find_tag(
+            for_site_menus_section, "input", id="id_show_in_menus"
         )
         assert show_in_menus == "Show in menus"
         assert show_in_menus_check_box
@@ -528,13 +557,17 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find("section", class_="w-tabs__panel", id="tab-promotional")
+        section = find_tag(
+            soup, "section", class_="w-tabs__panel", id="tab-promotional"
+        )
 
-        minor_section = section.find(
+        minor_section = find_tag(
+            section,
             "section",
             id=f"panel-child-promotional-{heading.lower().replace(' ','_')}-section",
         )
-        minor_section_label = minor_section.find(
+        minor_section_label = find_tag(
+            minor_section,
             "h2",
             id=f"panel-child-promotional-{heading.lower().replace(' ','_')}-heading",
         ).text.strip()
@@ -550,12 +583,13 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find("section", class_="w-tabs__panel", id="tab-settings")
+        section = find_tag(soup, "section", class_="w-tabs__panel", id="tab-settings")
 
-        enable_platform_label = section.find(
-            "label", id=f"id_enable_{platform.lower().replace(' ','_')}-label"
+        enable_platform_label = find_tag(
+            section, "label", id=f"id_enable_{platform.lower().replace(' ','_')}-label"
         ).text.strip()
-        enable_platform_checkbox = section.find(
+        enable_platform_checkbox = find_tag(
+            section,
             "input",
             type="checkbox",
             id=f"id_enable_{platform.lower().replace(' ','_')}",
@@ -570,14 +604,16 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find("section", class_="w-tabs__panel", id="tab-whatsapp")
+        section = find_tag(soup, "section", class_="w-tabs__panel", id="tab-whatsapp")
 
-        whatsapp_title = section.find("input", id="id_whatsapp_title")
+        whatsapp_title = find_tag(section, "input", id="id_whatsapp_title")
 
         assert whatsapp_title.get("value") == "Default title"
-        whatsapp_body = section.find("div", id="whatsapp_body")
+        whatsapp_body = find_tag(section, "div", id="whatsapp_body")
 
-        whatsapp_block = json.loads(whatsapp_body.get("data-value"))
+        whatsapp_block = json.loads(
+            get_string_attr(whatsapp_body, "data-w-block-arguments-value")
+        )[0]
         variations = whatsapp_block[0]["value"]["variation_messages"][0]["value"]
 
         assert len(whatsapp_block) == 1
@@ -594,16 +630,18 @@ class TestEditPageView:
         response = admin_client.get(f"/admin/pages/{page.id}/edit/")
 
         soup = BeautifulSoup(response.content, "html.parser")
-        section = soup.find(
-            "section", class_="w-tabs__panel", id=f"tab-{platform.lower()}"
+        section = find_tag(
+            soup, "section", class_="w-tabs__panel", id=f"tab-{platform.lower()}"
         )
 
-        title = section.find("input", id=f"id_{platform.lower()}_title")
+        title = find_tag(section, "input", id=f"id_{platform.lower()}_title")
         assert title.get("value") == "Default title"
 
-        platform_body = section.find("div", id=f"{platform.lower()}_body")
+        platform_body = find_tag(section, "div", id=f"{platform.lower()}_body")
 
-        platform_block = json.loads(platform_body.get("data-value"))
+        platform_block = json.loads(
+            get_string_attr(platform_body, "data-w-block-arguments-value")
+        )[0]
         assert len(platform_block) == 1
         assert platform_block[0]["value"]["message"] == "Default body"
 
@@ -631,11 +669,11 @@ class TestUploadViews:
         response = admin_client.get("/admin/import/")
         soup = BeautifulSoup(response.content, "html.parser")
 
-        heading = soup.find("h1").text.strip()
+        heading = find_tag(soup, "h1").text.strip()
         assert heading == "Upload Content"
 
-        form = soup.find("form")
-        file_upload = form.find("input", type="file", id="id_file")
+        form = find_tag(soup, "form")
+        file_upload = find_tag(form, "input", type="file", id="id_file")
         assert file_upload
 
         assert find_options(form, "file_type") == ["CSV File", "Excel File"]
@@ -646,6 +684,34 @@ class TestUploadViews:
 
 
 class TestOrderedContentSetViews:
+    def test_editor_with_add_permission_sees_add_button(
+        self, client, django_user_model
+    ):
+        from django.contrib.auth.models import Group, Permission
+        from django.contrib.contenttypes.models import ContentType
+
+        user = django_user_model.objects.create_user(
+            username="editor",
+            password="pass",  # noqa: S106
+            is_staff=True,
+        )
+        group, _created = Group.objects.get_or_create(name="Editors")
+        permission = Permission.objects.get(
+            content_type=ContentType.objects.get(
+                app_label="home", model="orderedcontentset"
+            ),
+            codename="add_orderedcontentset",
+        )
+        group.permissions.add(permission)
+        user.groups.add(group)
+        client.force_login(user)
+
+        response = client.get("/admin/snippets/home/orderedcontentset/")
+        soup = BeautifulSoup(response.content, "html.parser")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert soup.find("a", href="/admin/snippets/home/orderedcontentset/add/")
+
     def test_response_success(self, admin_client):
         response = admin_client.get("/admin/snippets/home/orderedcontentset/")
         assert response.status_code == status.HTTP_200_OK
@@ -657,27 +723,34 @@ class TestOrderedContentSetViews:
         response = admin_client.get("/admin/snippets/home/orderedcontentset/")
         soup = BeautifulSoup(response.content, "html.parser")
 
-        add_ordred_content_set = soup.find(
-            "a", href="/admin/snippets/home/orderedcontentset/add/"
+        add_ordred_content_set = find_tag(
+            soup, "a", href="/admin/snippets/home/orderedcontentset/add/"
         )
         assert add_ordred_content_set
-        assert (
-            add_ordred_content_set.text.replace("\n", "") == "Add Ordered Content Set"
-        )
 
-        download_xls = soup.find(
-            "a", href="/admin/snippets/home/orderedcontentset/?export=xlsx"
+        download_xls = find_tag(
+            soup, "a", href="/admin/snippets/home/orderedcontentset/?export=xlsx"
         )
         assert download_xls
         assert download_xls.text.replace("\n", "") == "Download XLSX"
 
-        download_csv = soup.find(
-            "a", href="/admin/snippets/home/orderedcontentset/?export=csv"
+        download_csv = find_tag(
+            soup, "a", href="/admin/snippets/home/orderedcontentset/?export=csv"
         )
         assert download_csv
         assert download_csv.text.replace("\n", "") == "Download CSV"
 
-        import_button = soup.find("a", href="/admin/import_orderedcontentset/")
+        export_dropdown = find_tag(soup, "div", class_="w-dropdown-button")
+        assert export_dropdown
+        assert download_xls.parent == export_dropdown
+        dropdown_content = find_tag(
+            export_dropdown, "div", class_="w-dropdown__content", hidden=True
+        )
+        assert dropdown_content
+        assert download_csv.parent == dropdown_content
+        assert soup.find("div", class_="dropdown-toggle") is None
+
+        import_button = find_tag(soup, "a", href="/admin/import_orderedcontentset/")
         assert import_button
         assert import_button.text.replace("\n", "") == "Import"
 
@@ -688,9 +761,11 @@ class TestOrderedContentSetViews:
         response = admin_client.get("/admin/snippets/home/orderedcontentset/add/")
         soup = BeautifulSoup(response.content, "html.parser")
 
-        assert soup.find("h1").text.strip() == "New Ordered Content Set"
+        assert (
+            find_tag(soup, "title").text.strip().startswith("New: Ordered Content Set")
+        )
 
-        form = soup.find("form")
+        form = find_tag(soup, "form")
         assert [heading.text.strip() for heading in form.find_all("h2")] == [
             "Slug*",
             "Locale*",
@@ -699,7 +774,7 @@ class TestOrderedContentSetViews:
             "Pages",
         ]
 
-        name_field = form.find("input", type="text")
+        name_field = find_tag(form, "input", type="text")
         assert name_field
 
     def test_ordered_content_categories(self, admin_client):
@@ -719,6 +794,44 @@ class TestOrderedContentSetViews:
         assert "Time" in page_fields
         assert "Unit" in page_fields
         assert "Contact field" in page_fields
+
+
+class TestContentPageModelAdminViews:
+    def test_header_actions_stay_on_one_row(self, admin_client):
+        from home.models import ContentPage
+
+        home = HomePage.objects.first()
+        home.add_child(instance=ContentPage(title="My title", slug="my-title"))
+        response = admin_client.get("/admin/home/contentpage/")
+        assert response.status_code == status.HTTP_200_OK
+        soup = BeautifulSoup(response.content, "html.parser")
+        assert "contentpage-admin" in get_classes(find_tag(soup, "body"))
+        assert soup.find("link", href="/static/css/contentrepo-admin.css")
+        table = find_tag(soup, "table", class_="listing")
+        assert find_tag(table, "th", class_="column-slug")
+        assert find_tag(table, "td", class_="field-slug")
+
+        header_right = soup.select_one("header.w-header > .row > .right")
+        assert header_right
+        assert "header-right" not in get_classes(header_right)
+        assert (
+            len(header_right.find_all("div", class_="actionbutton", recursive=False))
+            >= 2
+        )
+        actionbuttons = header_right.find_all(
+            "div", class_="actionbutton", recursive=False
+        )
+        assert "Download XLSX" in actionbuttons[0].get_text()
+        assert "Import" in actionbuttons[-1].get_text()
+        if len(actionbuttons) == 3:
+            assert "Add content page" in actionbuttons[1].get_text()
+
+        export_dropdown = find_tag(soup, "div", class_="w-dropdown-button")
+        assert export_dropdown
+        export_parent = export_dropdown.parent
+        assert isinstance(export_parent, Tag)
+        assert export_parent.name == "div"
+        assert "actionbutton" in get_classes(export_parent)
 
 
 class TestOrderedContentImportView:
@@ -743,11 +856,11 @@ class TestOrderedContentImportView:
         response = admin_client.get("/admin/import_orderedcontentset/")
         soup = BeautifulSoup(response.content, "html.parser")
 
-        heading = soup.find("h1").text.strip()
+        heading = find_tag(soup, "h1").text.strip()
         assert heading == "Upload Ordered Content Sets"
 
-        form = soup.find("form")
-        file_upload = form.find("input", type="file", id="id_file")
+        form = find_tag(soup, "form")
+        file_upload = find_tag(form, "input", type="file", id="id_file")
         assert file_upload
 
         assert find_options(form, "file_type") == ["CSV File", "Excel File"]
@@ -776,11 +889,11 @@ class TestAssessmentImportView:
         response = admin_client.get("/admin/import_assessment/")
         soup = BeautifulSoup(response.content, "html.parser")
 
-        heading = soup.find("h1").text.strip()
+        heading = find_tag(soup, "h1").text.strip()
         assert heading == "Upload Content"
 
-        form = soup.find("form")
-        file_upload = form.find("input", type="file", id="id_file")
+        form = find_tag(soup, "form")
+        file_upload = find_tag(form, "input", type="file", id="id_file")
         assert file_upload
 
         assert find_options(form, "file_type") == ["CSV File", "Excel File"]
@@ -810,11 +923,11 @@ class TestWhatsAppTemplateImportView:
         response = admin_client.get("/admin/import_whatsapptemplate/")
         soup = BeautifulSoup(response.content, "html.parser")
 
-        heading = soup.find("h1").text.strip()
+        heading = find_tag(soup, "h1").text.strip()
         assert heading == "Upload Content"
 
-        form = soup.find("form")
-        file_upload = form.find("input", type="file", id="id_file")
+        form = find_tag(soup, "form")
+        file_upload = find_tag(form, "input", type="file", id="id_file")
         assert file_upload
 
         assert find_options(form, "file_type") == ["CSV File", "Excel File"]

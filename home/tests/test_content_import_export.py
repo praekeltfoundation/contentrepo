@@ -353,7 +353,9 @@ def null_to_emptystr(page: DbDict) -> DbDict:
     return page | {"fields": fields}
 
 
-WEB_PARA_RE = re.compile(r'^<div class="block-paragraph">(.*)</div>$')
+WEB_PARA_RE = re.compile(
+    r'^<div class="(?:w-block-paragraph )?block-paragraph">(.*)</div>$'
+)
 
 
 @per_page
@@ -1273,7 +1275,6 @@ class TestImportExport:
 
         assert e.value.row_num == 4
         assert e.value.message == [
-            "Validation error: variation_messages - The minimum number of items is 1",
             "Validation error: variation_messages - Ensure this value has at most 4096 characters (it has 4097).",
         ]
 
@@ -1319,7 +1320,6 @@ class TestImportExport:
             xlsx_impexp.import_file("max_char_variation.xlsx", purge=True)
         assert e.value.row_num == 3
         assert e.value.message == [
-            "Validation error: variation_messages - The minimum number of items is 1",
             "Validation error: variation_messages - Ensure this value has at most 4096 characters (it has 4319).",
         ]
 
@@ -1332,7 +1332,6 @@ class TestImportExport:
             xlsx_impexp.import_file("max_char_WA_body.xlsx", purge=True)
         assert e.value.row_num == 3
         assert e.value.message == [
-            "Validation error: message - The minimum number of items is 1",
             "Validation error: message - Ensure this value has at most 4096 characters (it has 4319).",
         ]
 
@@ -2801,6 +2800,7 @@ class TestExportImportRoundtrip:
         # link to is deleted. We don't currently do that, so for now we just
         # make sure that we skip such links during export.
         sh_page = Page.objects.get(pk=self_help.id)
+        health_info.refresh_from_db()
         assert [rp.value for rp in health_info.related_pages] == [sh_page, None]
 
         impexp.export_reimport()
